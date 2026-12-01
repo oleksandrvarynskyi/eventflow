@@ -8,6 +8,7 @@ import { CheckInModule } from './check-in/check-in.module.js';
 import { EmailModule } from './email/email.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
@@ -20,6 +21,12 @@ import { UsersModule } from './users/users.module.js';
     EmailModule,
     AuthModule,
     UsersModule,
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 10,
+      },
+    ]),
   ],
   controllers: [AppController],
   providers: [AppService],

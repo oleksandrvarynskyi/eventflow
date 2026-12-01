@@ -5,6 +5,7 @@ import {
   Param,
   Post,
   Body,
+  UseGuards,
 } from '@nestjs/common';
 
 import { Logger } from '@nestjs/common';
@@ -17,12 +18,16 @@ import { createAttendeeWithNumber } from '../attendees/create-attendee.js';
 
 import { validateAttendee } from '../attendees/validate-attendee.js';
 
+import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
+
 @Controller('events/:publicSlug/register')
 export class PublicRegistrationController {
   private readonly logger = new Logger(PublicRegistrationController.name);
 
   constructor(private readonly emailService: EmailService) {}
 
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post()
   async register(
     @Param('publicSlug') publicSlug: string,

@@ -11,10 +11,14 @@ import {
 import { AccessGuard, type AuthenticatedRequest } from './access.guard.js';
 import { AuthService } from './auth.service.js';
 
+import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('login')
   async login(@Body() body: { username?: string; password?: string }) {
     const user = await this.authService.validateUser(
