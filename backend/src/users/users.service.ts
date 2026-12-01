@@ -31,6 +31,24 @@ export type UpdateUserDto = {
 
 @Injectable()
 export class UsersService {
+  private handleUniqueConstraintError(error: unknown): never {
+    const dbError = error as {
+      sqlState?: string;
+      constraint?: string;
+    };
+
+    if (dbError?.sqlState === '23505') {
+      if (dbError.constraint === 'user_username_key') {
+        throw new ConflictException('Username already exists');
+      }
+
+      if (dbError.constraint === 'user_email_key') {
+        throw new ConflictException('Email already exists');
+      }
+    }
+
+    throw error;
+  }
   async findAll() {
     const users = await db.orm.public.User.all();
     const assignments = await db.orm.public.UserEvent.all();
@@ -156,36 +174,40 @@ export class UsersService {
 
     const passwordHash = await hash(password, 12);
 
-    const user = await db.transaction(async (tx) => {
-      const createdUser = await tx.orm.public.User.create({
-        username,
-        passwordHash,
-        name,
-        email,
-        role: body.role,
-        isActive: true,
-        organizationId: admin.organizationId,
+    try {
+      const user = await db.transaction(async (tx) => {
+        const createdUser = await tx.orm.public.User.create({
+          username,
+          passwordHash,
+          name,
+          email,
+          role: body.role,
+          isActive: true,
+          organizationId: admin.organizationId,
+        });
+
+        for (const eventId of eventIds) {
+          await tx.orm.public.UserEvent.create({
+            userId: createdUser.id,
+            eventId,
+          });
+        }
+
+        return createdUser;
       });
 
-      for (const eventId of eventIds) {
-        await tx.orm.public.UserEvent.create({
-          userId: createdUser.id,
-          eventId,
-        });
-      }
-
-      return createdUser;
-    });
-
-    return {
-      id: user.id,
-      username: user.username,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      isActive: user.isActive,
-      organizationId: user.organizationId,
-    };
+      return {
+        id: user.id,
+        username: user.username,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+        organizationId: user.organizationId,
+      };
+    } catch (error) {
+      this.handleUniqueConstraintError(error);
+    }
   }
 
   async update(adminId: number, userId: number, body: UpdateUserDto) {
@@ -345,80 +367,84 @@ export class UsersService {
       (updates.role !== undefined && updates.role !== user.role) ||
       (updates.isActive !== undefined && updates.isActive !== user.isActive);
 
-    const updatedUser = await db.transaction(async (tx) => {
-      if (Object.keys(updates).length > 0) {
-        const result = await tx.orm.public.User.where({
-          id: userId,
-          sessionVersion: user.sessionVersion,
-        }).update({
-          ...updates,
-          ...(shouldRevokeSessions
-            ? { sessionVersion: user.sessionVersion + 1 }
-            : {}),
-        });
+    try {
+      const updatedUser = await db.transaction(async (tx) => {
+        if (Object.keys(updates).length > 0) {
+          const result = await tx.orm.public.User.where({
+            id: userId,
+            sessionVersion: user.sessionVersion,
+          }).update({
+            ...updates,
+            ...(shouldRevokeSessions
+              ? { sessionVersion: user.sessionVersion + 1 }
+              : {}),
+          });
+
+          if (!result) {
+            throw new ConflictException(
+              'User was modified by another request. Please try again',
+            );
+          }
+        }
+
+        if (body.eventIds !== undefined) {
+          const currentAssignments = await tx.orm.public.UserEvent.all();
+
+          const current = currentAssignments.filter(
+            (item) => item.userId === userId,
+          );
+
+          const currentIds = new Set(current.map((item) => item.eventId));
+
+          const requestedIds = new Set(eventIds);
+
+          // Remove assignments that are no longer needed.
+          for (const assignment of current) {
+            if (!requestedIds.has(assignment.eventId)) {
+              await tx.orm.public.UserEvent.where({
+                id: assignment.id,
+              }).delete();
+            }
+          }
+
+          // Add new assignments.
+          for (const eventId of eventIds) {
+            if (!currentIds.has(eventId)) {
+              await tx.orm.public.UserEvent.create({
+                userId,
+                eventId,
+              });
+            }
+          }
+        }
+
+        const usersAfterUpdate = await tx.orm.public.User.all();
+
+        const result = usersAfterUpdate.find((item) => item.id === userId);
 
         if (!result) {
-          throw new ConflictException(
-            'User was modified by another request. Please try again',
-          );
-        }
-      }
-
-      if (body.eventIds !== undefined) {
-        const currentAssignments = await tx.orm.public.UserEvent.all();
-
-        const current = currentAssignments.filter(
-          (item) => item.userId === userId,
-        );
-
-        const currentIds = new Set(current.map((item) => item.eventId));
-
-        const requestedIds = new Set(eventIds);
-
-        // Remove assignments that are no longer needed.
-        for (const assignment of current) {
-          if (!requestedIds.has(assignment.eventId)) {
-            await tx.orm.public.UserEvent.where({
-              id: assignment.id,
-            }).delete();
-          }
+          throw new NotFoundException('User not found after update');
         }
 
-        // Add new assignments.
-        for (const eventId of eventIds) {
-          if (!currentIds.has(eventId)) {
-            await tx.orm.public.UserEvent.create({
-              userId,
-              eventId,
-            });
-          }
-        }
-      }
+        return result;
+      });
 
-      const usersAfterUpdate = await tx.orm.public.User.all();
-
-      const result = usersAfterUpdate.find((item) => item.id === userId);
-
-      if (!result) {
+      if (!updatedUser) {
         throw new NotFoundException('User not found after update');
       }
 
-      return result;
-    });
-
-    if (!updatedUser) {
-      throw new NotFoundException('User not found after update');
+      return {
+        id: updatedUser.id,
+        username: updatedUser.username,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        isActive: updatedUser.isActive,
+        organizationId: updatedUser.organizationId,
+      };
+    } catch (error) {
+      this.handleUniqueConstraintError(error);
     }
-
-    return {
-      id: updatedUser.id,
-      username: updatedUser.username,
-      name: updatedUser.name,
-      email: updatedUser.email,
-      role: updatedUser.role,
-      isActive: updatedUser.isActive,
-      organizationId: updatedUser.organizationId,
-    };
   }
 
   async updateEvents(adminId: number, userId: number, eventIds: number[]) {
