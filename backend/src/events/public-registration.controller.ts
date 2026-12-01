@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Controller,
   NotFoundException,
@@ -15,6 +14,8 @@ import { randomUUID } from 'node:crypto';
 import { db } from '../prisma/db.js';
 
 import { createAttendeeWithNumber } from '../attendees/create-attendee.js';
+
+import { validateAttendee } from '../attendees/validate-attendee.js';
 
 @Controller('events/:publicSlug/register')
 export class PublicRegistrationController {
@@ -32,15 +33,7 @@ export class PublicRegistrationController {
       email: string;
     },
   ) {
-    const firstName = body?.firstName?.trim();
-    const lastName = body?.lastName?.trim();
-    const email = body?.email?.trim().toLowerCase();
-
-    if (!firstName || !lastName || !email) {
-      throw new BadRequestException(
-        'First name, last name and email are required',
-      );
-    }
+    const { firstName, lastName, email } = validateAttendee(body);
 
     // Check that the event exists
     const events = await db.orm.public.Event.all();

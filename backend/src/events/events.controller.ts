@@ -60,13 +60,16 @@ export class EventsController {
     @Body()
     body: {
       name: string;
-      description?: string;
-      location?: string;
+      description?: string | null;
+      location?: string | null;
       startsAt: string;
-      endsAt?: string;
+      endsAt?: string | null;
     },
   ) {
     const admin = request.user!;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      throw new BadRequestException('Invalid event data');
+    }
 
     const users = await db.orm.public.User.all();
 
@@ -82,13 +85,26 @@ export class EventsController {
       throw new BadRequestException('Event name must contain 3-150 characters');
     }
 
-    const description =
-      typeof body.description === 'string'
-        ? body.description.trim() || null
-        : null;
+    if (body.description != null && typeof body.description !== 'string') {
+      throw new BadRequestException('Invalid description');
+    }
 
-    const location =
-      typeof body.location === 'string' ? body.location.trim() || null : null;
+    if (body.location != null && typeof body.location !== 'string') {
+      throw new BadRequestException('Invalid location');
+    }
+
+    const description = body.description?.trim() || null;
+    const location = body.location?.trim() || null;
+
+    if (description && description.length > 5000) {
+      throw new BadRequestException(
+        'Description must not exceed 5000 characters',
+      );
+    }
+
+    if (location && location.length > 300) {
+      throw new BadRequestException('Location must not exceed 300 characters');
+    }
 
     if (
       typeof body.startsAt !== 'string' ||
@@ -102,7 +118,7 @@ export class EventsController {
 
     let endsAt: Date | null = null;
 
-    if (body.endsAt !== undefined && body.endsAt !== '') {
+    if (body.endsAt != null && body.endsAt !== '') {
       if (
         typeof body.endsAt !== 'string' ||
         !Number.isFinite(Date.parse(body.endsAt))
@@ -146,6 +162,9 @@ export class EventsController {
   ) {
     const admin = request.user!;
     const eventId = Number(eventIdParam);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      throw new BadRequestException('Invalid event data');
+    }
 
     // Validate event ID
     if (!Number.isSafeInteger(eventId) || eventId <= 0) {
@@ -201,6 +220,11 @@ export class EventsController {
       }
 
       updates.description = body.description?.trim() || null;
+      if (updates.description && updates.description.length > 5000) {
+        throw new BadRequestException(
+          'Description must not exceed 5000 characters',
+        );
+      }
     }
 
     // Validate location
@@ -210,6 +234,11 @@ export class EventsController {
       }
 
       updates.location = body.location?.trim() || null;
+      if (updates.location && updates.location.length > 300) {
+        throw new BadRequestException(
+          'Location must not exceed 300 characters',
+        );
+      }
     }
 
     // Validate start date

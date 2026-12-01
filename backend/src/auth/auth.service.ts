@@ -19,7 +19,9 @@ export class AuthService {
       typeof username !== 'string' ||
       typeof password !== 'string' ||
       !username.trim() ||
-      !password
+      username.trim().length > 50 ||
+      !password ||
+      password.length > 1024
     ) {
       return null;
     }

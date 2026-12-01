@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -46,6 +47,9 @@ export class UsersController {
     @Param('userId', ParseIntPipe) userId: number,
     @Body() body: UpdateUserDto,
   ) {
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      throw new BadRequestException('Invalid user ID');
+    }
     return this.usersService.update(request.user!.id, userId, body);
   }
 
@@ -55,6 +59,9 @@ export class UsersController {
     @Param('userId', ParseIntPipe) userId: number,
     @Body() body: { eventIds: number[] },
   ) {
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      throw new BadRequestException('Invalid user ID');
+    }
     return this.usersService.updateEvents(
       request.user!.id,
       userId,
@@ -68,6 +75,9 @@ export class UsersController {
     @Param('userId', ParseIntPipe) userId: number,
     @Body() body: { password: string },
   ) {
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      throw new BadRequestException('Invalid user ID');
+    }
     return this.usersService.resetPassword(
       request.user!.id,
       userId,

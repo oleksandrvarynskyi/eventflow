@@ -49,8 +49,11 @@ export class UsersService {
         .map((item) => item.eventId),
     }));
   }
-
   async create(adminId: number, body: CreateUserDto) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      throw new BadRequestException('Invalid request body');
+    }
+
     const users = await db.orm.public.User.all();
 
     const admin = users.find((user) => user.id === adminId);
@@ -71,9 +74,11 @@ export class UsersService {
     if (
       typeof password !== 'string' ||
       password.length < 12 ||
-      password.length > 128
+      Buffer.byteLength(password, 'utf8') > 72
     ) {
-      throw new BadRequestException('Password must contain 12-128 characters');
+      throw new BadRequestException(
+        'Password must contain at least 12 characters and not exceed 72 bytes',
+      );
     }
 
     if (body.role !== 'ORGANIZER' && body.role !== 'RECEPTION') {
@@ -88,13 +93,7 @@ export class UsersService {
       throw new ConflictException('Username already exists');
     }
 
-    const eventIds = body.eventIds ?? [];
-
-    if (body.role === 'RECEPTION' && eventIds.length !== 1) {
-      throw new BadRequestException(
-        'Reception user must be assigned to exactly one event',
-      );
-    }
+    const eventIds = body.eventIds === undefined ? [] : body.eventIds;
 
     if (
       !Array.isArray(eventIds) ||
@@ -102,6 +101,12 @@ export class UsersService {
       new Set(eventIds).size !== eventIds.length
     ) {
       throw new BadRequestException('Invalid event IDs');
+    }
+
+    if (body.role === 'RECEPTION' && eventIds.length !== 1) {
+      throw new BadRequestException(
+        'Reception user must be assigned to exactly one event',
+      );
     }
 
     const events = await db.orm.public.Event.all();
@@ -120,15 +125,43 @@ export class UsersService {
       }
     }
 
+    if (body.name != null && typeof body.name !== 'string') {
+      throw new BadRequestException('Invalid name');
+    }
+
+    if (body.email != null && typeof body.email !== 'string') {
+      throw new BadRequestException('Invalid email');
+    }
+
+    const name = body.name?.trim() || null;
+    const email = body.email?.trim() || null;
+
+    if (name && name.length > 150) {
+      throw new BadRequestException('Name must not exceed 150 characters');
+    }
+
+    if (
+      email &&
+      (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    ) {
+      throw new BadRequestException('Invalid email format');
+    }
+
+    if (
+      email &&
+      users.some((item) => item.email?.toLowerCase() === email.toLowerCase())
+    ) {
+      throw new ConflictException('Email already exists');
+    }
+
     const passwordHash = await hash(password, 12);
 
     const user = await db.transaction(async (tx) => {
       const createdUser = await tx.orm.public.User.create({
         username,
         passwordHash,
-        name: typeof body.name === 'string' ? body.name.trim() || null : null,
-        email:
-          typeof body.email === 'string' ? body.email.trim() || null : null,
+        name,
+        email,
         role: body.role,
         isActive: true,
         organizationId: admin.organizationId,
@@ -218,6 +251,9 @@ export class UsersService {
       }
 
       updates.name = body.name?.trim() || null;
+      if (updates.name && updates.name.length > 150) {
+        throw new BadRequestException('Name must not exceed 150 characters');
+      }
     }
 
     if (body.email !== undefined) {
@@ -227,11 +263,25 @@ export class UsersService {
 
       const email = body.email?.trim() || null;
 
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (
+        email &&
+        (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      ) {
         throw new BadRequestException('Invalid email format');
       }
 
       updates.email = email;
+
+      if (
+        email &&
+        users.some(
+          (item) =>
+            item.id !== userId &&
+            item.email?.toLowerCase() === email.toLowerCase(),
+        )
+      ) {
+        throw new ConflictException('Email already exists');
+      }
     }
 
     if (body.role !== undefined) {
@@ -256,7 +306,8 @@ export class UsersService {
       .filter((item) => item.userId === userId)
       .map((item) => item.eventId);
 
-    const eventIds = body.eventIds ?? currentEventIds;
+    const eventIds =
+      body.eventIds === undefined ? currentEventIds : body.eventIds;
 
     if (
       !Array.isArray(eventIds) ||
@@ -465,13 +516,14 @@ export class UsersService {
     if (user.role === 'ADMIN') {
       throw new BadRequestException('Cannot reset administrator password');
     }
-
     if (
       typeof newPassword !== 'string' ||
       newPassword.length < 12 ||
-      newPassword.length > 128
+      Buffer.byteLength(newPassword, 'utf8') > 72
     ) {
-      throw new BadRequestException('Password must contain 12-128 characters');
+      throw new BadRequestException(
+        'Password must contain at least 12 characters and not exceed 72 bytes',
+      );
     }
 
     const passwordHash = await hash(newPassword, 12);

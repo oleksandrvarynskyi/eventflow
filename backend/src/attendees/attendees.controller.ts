@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -30,6 +29,8 @@ import {
   AttendeeManagementGuard,
 } from '../auth/access.guard.js';
 
+import { validateAttendee } from './validate-attendee.js';
+
 @Controller('events/:eventId/attendees')
 export class AttendeesController {
   private readonly logger = new Logger(AttendeesController.name);
@@ -57,13 +58,14 @@ export class AttendeesController {
       email: string;
     },
   ) {
+    const { firstName, lastName, email } = validateAttendee(body);
     const registrationToken = randomUUID();
 
     // 1. Save attendee
     const attendee = await createAttendeeWithNumber({
-      firstName: body.firstName,
-      lastName: body.lastName,
-      email: body.email,
+      firstName,
+      lastName,
+      email,
       eventId,
       registrationToken,
     });
@@ -113,16 +115,7 @@ export class AttendeesController {
       email: string;
     },
   ) {
-    const firstName = body?.firstName?.trim();
-    const lastName = body?.lastName?.trim();
-    const email = body?.email?.trim().toLowerCase();
-
-    if (!firstName || !lastName || !email) {
-      throw new BadRequestException(
-        'First name, last name and email are required',
-      );
-    }
-
+    const { firstName, lastName, email } = validateAttendee(body);
     const attendees = await db.orm.public.Attendee.all();
 
     const attendee = attendees.find(

@@ -51,10 +51,13 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     !("password" in body) ||
     typeof body.password !== "string" ||
     body.password.length < 12 ||
-    body.password.length > 128
+    new TextEncoder().encode(body.password).length > 72
   ) {
     return NextResponse.json(
-      { message: "Password must contain 12-128 characters" },
+      {
+        message:
+          "Password must contain at least 12 characters and not exceed 72 bytes",
+      },
       { status: 400 },
     );
   }

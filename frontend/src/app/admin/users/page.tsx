@@ -159,8 +159,13 @@ export default function AdminUsersPage() {
       return;
     }
 
-    if (form.password.length < 12) {
-      setFormError("Password must contain at least 12 characters");
+    if (
+      form.password.length < 12 ||
+      new TextEncoder().encode(form.password).length > 72
+    ) {
+      setFormError(
+        "Password must contain at least 12 characters and not exceed 72 bytes",
+      );
       return;
     }
 
@@ -299,8 +304,13 @@ export default function AdminUsersPage() {
       return;
     }
 
-    if (newPassword.length < 12 || newPassword.length > 128) {
-      setPasswordError("Password must contain 12-128 characters");
+    if (
+      newPassword.length < 12 ||
+      new TextEncoder().encode(newPassword).length > 72
+    ) {
+      setPasswordError(
+        "Password must contain at least 12 characters and not exceed 72 bytes",
+      );
       return;
     }
 
@@ -544,7 +554,7 @@ export default function AdminUsersPage() {
                     required
                     type="password"
                     minLength={12}
-                    maxLength={128}
+                    maxLength={72}
                     autoComplete="new-password"
                     value={form.password}
                     onChange={(e) =>
@@ -559,7 +569,7 @@ export default function AdminUsersPage() {
                     required
                     type="password"
                     minLength={12}
-                    maxLength={128}
+                    maxLength={72}
                     autoComplete="new-password"
                     value={form.confirmPassword}
                     onChange={(e) =>
@@ -812,7 +822,7 @@ export default function AdminUsersPage() {
                   required
                   type="password"
                   minLength={12}
-                  maxLength={128}
+                  maxLength={72}
                   autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
@@ -826,7 +836,7 @@ export default function AdminUsersPage() {
                   required
                   type="password"
                   minLength={12}
-                  maxLength={128}
+                  maxLength={72}
                   autoComplete="new-password"
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
