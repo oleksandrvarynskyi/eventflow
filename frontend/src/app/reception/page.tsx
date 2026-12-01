@@ -7,6 +7,7 @@ import QRScanner from "@/components/QRScanner";
 import LogoutButton from "@/components/LogoutButton";
 
 type ReceptionMode = "scanner" | "manual";
+type UserRole = "ADMIN" | "ORGANIZER" | "RECEPTION";
 
 type CheckInResult = {
   status: "ACCESS_GRANTED" | "ALREADY_CHECKED_IN" | "INVALID_TICKET";
@@ -51,6 +52,29 @@ export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [eventsLoading, setEventsLoading] = useState(true);
+  const [userRole, setUserRole] = useState<UserRole | null>(null);
+
+  useEffect(() => {
+    async function loadSession() {
+      try {
+        const response = await fetch("/api/auth/session", {
+          cache: "no-store",
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (data.authenticated) {
+          setUserRole(data.user.role);
+        }
+      } catch (error) {
+        console.error("Failed to load session:", error);
+      }
+    }
+
+    void loadSession();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -266,7 +290,19 @@ export default function Home() {
               EVENTFLOW
             </span>
 
-            <LogoutButton />
+            <div className="flex items-center gap-4">
+              {selectedEventId !== null &&
+                (userRole === "ADMIN" || userRole === "ORGANIZER") && (
+                  <Link
+                    href={`/${userRole === "ADMIN" ? "admin" : "organizer"}/events/${selectedEventId}`}
+                    className="text-sm font-semibold text-blue-400 transition hover:text-blue-300"
+                  >
+                    ← Back to Event
+                  </Link>
+                )}
+
+              <LogoutButton />
+            </div>
           </div>
 
           {/* EVENT TITLE */}

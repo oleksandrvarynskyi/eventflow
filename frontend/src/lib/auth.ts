@@ -11,6 +11,7 @@ export type SessionUser = {
   id: number;
   username: string;
   role: UserRole;
+  sessionVersion: number;
 };
 
 function getSessionSecret(): Uint8Array {
@@ -27,6 +28,7 @@ export async function createUserSession(user: SessionUser): Promise<void> {
   const token = await new SignJWT({
     username: user.username,
     role: user.role,
+    sessionVersion: user.sessionVersion,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(String(user.id))
@@ -59,20 +61,52 @@ export async function getUserSession(): Promise<SessionUser | null> {
     const id = Number(payload.sub);
     const username = payload.username;
     const role = payload.role;
+    const sessionVersion = Number(payload.sessionVersion);
 
     if (
       !Number.isSafeInteger(id) ||
       id <= 0 ||
       typeof username !== "string" ||
-      !["ADMIN", "ORGANIZER", "RECEPTION"].includes(role as string)
+      !["ADMIN", "ORGANIZER", "RECEPTION"].includes(role as string) ||
+      !Number.isSafeInteger(sessionVersion) ||
+      sessionVersion <= 0
+    ) {
+      return null;
+    }
+
+    const backendUrl = process.env.BACKEND_API_URL;
+
+    if (!backendUrl) {
+      return null;
+    }
+
+    const response = await fetch(`${backendUrl}/auth/session`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = await response.json();
+
+    if (
+      data.authenticated !== true ||
+      data.user?.id !== id ||
+      data.user?.role !== role
     ) {
       return null;
     }
 
     return {
       id,
-      username,
+      username: data.user.username,
       role: role as UserRole,
+      sessionVersion,
     };
   } catch {
     return null;

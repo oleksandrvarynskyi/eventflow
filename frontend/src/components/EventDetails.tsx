@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AddAttendeeForm from "@/components/AddAttendeeForm";
 import EditAttendeeModal from "@/components/EditAttendeeModal";
+import Link from "next/link";
 
 type Attendee = {
   id: number;
@@ -298,14 +299,23 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                   {selectedEvent.name}
                 </h1>
 
-                <button
-                  type="button"
-                  onClick={() => void handleCopyRegistrationLink()}
-                  disabled={!selectedEvent.publicSlug}
-                  className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {linkCopied ? "✓ Copied!" : "🔗 Copy Registration Link"}
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/reception?eventId=${selectedEventId}`}
+                    className="rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+                  >
+                    Open Reception →
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyRegistrationLink()}
+                    disabled={!selectedEvent.publicSlug}
+                    className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {linkCopied ? "✓ Copied!" : "🔗 Copy Registration Link"}
+                  </button>
+                </div>
               </div>
 
               {copyError && (

@@ -7,6 +7,8 @@ import {
 import { hash } from 'bcryptjs';
 import { db } from '../prisma/db.js';
 
+import { pool } from '../attendees/create-attendee.js';
+
 type NewUserRole = 'ORGANIZER' | 'RECEPTION';
 
 export type CreateUserDto = {
@@ -120,22 +122,27 @@ export class UsersService {
 
     const passwordHash = await hash(password, 12);
 
-    const user = await db.orm.public.User.create({
-      username,
-      passwordHash,
-      name: typeof body.name === 'string' ? body.name.trim() || null : null,
-      email: typeof body.email === 'string' ? body.email.trim() || null : null,
-      role: body.role,
-      isActive: true,
-      organizationId: admin.organizationId,
-    });
-
-    for (const eventId of eventIds) {
-      await db.orm.public.UserEvent.create({
-        userId: user.id,
-        eventId,
+    const user = await db.transaction(async (tx) => {
+      const createdUser = await tx.orm.public.User.create({
+        username,
+        passwordHash,
+        name: typeof body.name === 'string' ? body.name.trim() || null : null,
+        email:
+          typeof body.email === 'string' ? body.email.trim() || null : null,
+        role: body.role,
+        isActive: true,
+        organizationId: admin.organizationId,
       });
-    }
+
+      for (const eventId of eventIds) {
+        await tx.orm.public.UserEvent.create({
+          userId: createdUser.id,
+          eventId,
+        });
+      }
+
+      return createdUser;
+    });
 
     return {
       id: user.id,
@@ -283,11 +290,27 @@ export class UsersService {
       throw new BadRequestException('No fields to update');
     }
 
+    const shouldRevokeSessions =
+      (updates.role !== undefined && updates.role !== user.role) ||
+      (updates.isActive !== undefined && updates.isActive !== user.isActive);
+
     const updatedUser = await db.transaction(async (tx) => {
       if (Object.keys(updates).length > 0) {
-        await tx.orm.public.User.where({
+        const result = await tx.orm.public.User.where({
           id: userId,
-        }).update(updates);
+          sessionVersion: user.sessionVersion,
+        }).update({
+          ...updates,
+          ...(shouldRevokeSessions
+            ? { sessionVersion: user.sessionVersion + 1 }
+            : {}),
+        });
+
+        if (!result) {
+          throw new ConflictException(
+            'User was modified by another request. Please try again',
+          );
+        }
       }
 
       if (body.eventIds !== undefined) {
@@ -391,32 +414,33 @@ export class UsersService {
       }
     }
 
-    const assignments = await db.orm.public.UserEvent.all();
+    await db.transaction(async (tx) => {
+      const assignments = await tx.orm.public.UserEvent.all();
 
-    const current = assignments.filter((item) => item.userId === userId);
+      const current = assignments.filter((item) => item.userId === userId);
 
-    const currentIds = new Set(current.map((item) => item.eventId));
+      const currentIds = new Set(current.map((item) => item.eventId));
+      const requestedIds = new Set(eventIds);
 
-    const requestedIds = new Set(eventIds);
-
-    // Удаляем назначения, которые ADMIN снял.
-    for (const assignment of current) {
-      if (!requestedIds.has(assignment.eventId)) {
-        await db.orm.public.UserEvent.where({
-          id: assignment.id,
-        }).delete();
+      // Remove old assignments.
+      for (const assignment of current) {
+        if (!requestedIds.has(assignment.eventId)) {
+          await tx.orm.public.UserEvent.where({
+            id: assignment.id,
+          }).delete();
+        }
       }
-    }
 
-    // Добавляем новые назначения.
-    for (const eventId of eventIds) {
-      if (!currentIds.has(eventId)) {
-        await db.orm.public.UserEvent.create({
-          userId,
-          eventId,
-        });
+      // Add new assignments.
+      for (const eventId of eventIds) {
+        if (!currentIds.has(eventId)) {
+          await tx.orm.public.UserEvent.create({
+            userId,
+            eventId,
+          });
+        }
       }
-    }
+    });
 
     return {
       userId,
@@ -452,11 +476,17 @@ export class UsersService {
 
     const passwordHash = await hash(newPassword, 12);
 
-    await db.orm.public.User.where({
-      id: userId,
-    }).update({
-      passwordHash,
-    });
+    await pool.query(
+      `
+  UPDATE public."user"
+  SET
+    "passwordHash" = $1,
+    "sessionVersion" = "sessionVersion" + 1,
+    "updatedAt" = NOW()
+  WHERE id = $2
+  `,
+      [passwordHash, userId],
+    );
 
     return {
       success: true,

@@ -15,10 +15,6 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  if (user.role !== "RECEPTION") {
-    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-  }
-
   const { eventId } = await context.params;
 
   if (!/^[1-9]\d*$/.test(eventId)) {

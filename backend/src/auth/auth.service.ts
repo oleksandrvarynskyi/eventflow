@@ -6,6 +6,7 @@ export type AuthenticatedUser = {
   id: number;
   username: string;
   role: 'ADMIN' | 'ORGANIZER' | 'RECEPTION';
+  sessionVersion: number;
 };
 
 @Injectable()
@@ -43,6 +44,7 @@ export class AuthService {
       id: user.id,
       username: user.username,
       role: user.role,
+      sessionVersion: user.sessionVersion,
     };
   }
 }

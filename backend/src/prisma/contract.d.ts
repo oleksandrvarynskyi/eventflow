@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'907bc1a7e278c5429b8fa7dafe46b455b3ce276a8240d8589d1636e9900805db'>;
+  StorageHashBase<'9a93fedce100f551f0cd26d37b86cb7470548027ca055bcb5b38579e6e5db3c0'>;
 export type ExecutionHash =
   ExecutionHashBase<'75039d551cfe3f276db5955e67d9003e2123d5d3c7dc9228426853d04a45b375'>;
 export type ProfileHash =
@@ -281,6 +281,7 @@ export type FieldOutputTypes = {
       readonly name: CodecTypes['pg/text@1']['output'] | null;
       readonly role: 'ADMIN' | 'ORGANIZER' | 'RECEPTION';
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly sessionVersion: CodecTypes['pg/int4@1']['output'];
       readonly organizationId: CodecTypes['pg/int4@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -333,6 +334,7 @@ export type FieldInputTypes = {
       readonly name: CodecTypes['pg/text@1']['input'] | null;
       readonly role: 'ADMIN' | 'ORGANIZER' | 'RECEPTION';
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly sessionVersion: CodecTypes['pg/int4@1']['input'];
       readonly organizationId: CodecTypes['pg/int4@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -386,6 +388,7 @@ export type StorageColumnTypes = {
       readonly organizationId: CodecTypes['pg/int4@1']['output'];
       readonly passwordHash: CodecTypes['pg/text@1']['output'];
       readonly role: 'ADMIN' | 'ORGANIZER' | 'RECEPTION';
+      readonly sessionVersion: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly username: CodecTypes['pg/text@1']['output'];
     };
@@ -438,6 +441,7 @@ export type StorageColumnInputTypes = {
       readonly organizationId: CodecTypes['pg/int4@1']['input'];
       readonly passwordHash: CodecTypes['pg/text@1']['input'];
       readonly role: 'ADMIN' | 'ORGANIZER' | 'RECEPTION';
+      readonly sessionVersion: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly username: CodecTypes['pg/text@1']['input'];
     };
@@ -467,6 +471,7 @@ export namespace Models {
     name: CodecTypes['pg/text@1']['output'] | null;
     role: 'ADMIN' | 'ORGANIZER' | 'RECEPTION';
     isActive: CodecTypes['pg/bool@1']['output'];
+    sessionVersion: CodecTypes['pg/int4@1']['output'];
     organizationId: CodecTypes['pg/int4@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -802,6 +807,15 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
+                readonly sessionVersion: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
                   };
                 };
                 readonly organizationId: {
@@ -1227,6 +1241,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly sessionVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly organizationId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1282,6 +1300,7 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly role: { readonly column: 'role' };
                 readonly isActive: { readonly column: 'isActive' };
+                readonly sessionVersion: { readonly column: 'sessionVersion' };
                 readonly organizationId: { readonly column: 'organizationId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

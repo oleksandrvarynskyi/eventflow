@@ -1,4 +1,14 @@
-import { Body, Controller, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Req,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
+
+import { AccessGuard, type AuthenticatedRequest } from './access.guard.js';
 import { AuthService } from './auth.service.js';
 
 @Controller('auth')
@@ -19,6 +29,15 @@ export class AuthController {
     return {
       success: true,
       user,
+    };
+  }
+
+  @Get('session')
+  @UseGuards(AccessGuard)
+  async session(@Req() request: AuthenticatedRequest) {
+    return {
+      authenticated: true,
+      user: request.user,
     };
   }
 }

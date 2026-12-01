@@ -40,6 +40,7 @@ export class AccessGuard implements CanActivate {
     }
 
     let userId: number;
+    let sessionVersion: number;
 
     try {
       const { payload } = await jwtVerify(
@@ -49,6 +50,12 @@ export class AccessGuard implements CanActivate {
       );
 
       userId = Number(payload.sub);
+
+      sessionVersion = Number(payload.sessionVersion);
+
+      if (!Number.isSafeInteger(sessionVersion) || sessionVersion <= 0) {
+        throw new Error('Invalid session version');
+      }
 
       if (!Number.isSafeInteger(userId) || userId <= 0) {
         throw new Error('Invalid user ID');
@@ -62,6 +69,10 @@ export class AccessGuard implements CanActivate {
 
     if (!user || !user.isActive) {
       throw new UnauthorizedException('User is inactive or not found');
+    }
+
+    if (user.sessionVersion !== sessionVersion) {
+      throw new UnauthorizedException('Session expired. Please log in again');
     }
 
     request.user = {

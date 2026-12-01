@@ -20,6 +20,12 @@ export class CheckInController {
     @Param('eventId', ParseIntPipe) eventId: number,
     @Body() body: { registrationToken: string },
   ) {
+    if (
+      typeof body?.registrationToken !== 'string' ||
+      !body.registrationToken.trim()
+    ) {
+      throw new BadRequestException('Invalid registrationToken');
+    }
     const attendees = await db.orm.public.Attendee.all();
 
     const attendee = attendees.find(

@@ -24,6 +24,7 @@ model User {
   role           UserRole     @default(ORGANIZER)
   events UserEvent[]
   isActive       Boolean      @default(true)
+  sessionVersion Int @default(1)
 
   organization   Organization @relation(fields: [organizationId], references: [id])
   organizationId Int
