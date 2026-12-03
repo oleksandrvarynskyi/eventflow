@@ -252,32 +252,34 @@ export default function CheckInHistoryPage() {
   const selectedEvent = events.find((event) => event.id === selectedEventId);
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-8 text-white md:px-8">
-      <div className="mx-auto w-full max-w-[1400px]">
+    <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-5 text-white md:px-8 md:py-8">
+      <div className="mx-auto w-full min-w-0 max-w-[1400px]">
         <Link
           href={
             selectedEventId !== null
               ? `/reception?eventId=${selectedEventId}`
               : "/reception"
           }
-          className="text-sm font-medium text-blue-400 hover:text-blue-300"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-blue-400 hover:text-blue-300"
         >
           ← Back to Reception
         </Link>
 
-        <div className="mt-8">
+        <div className="mt-4 sm:mt-8">
           <p className="text-sm font-semibold tracking-widest text-blue-400">
             EVENTFLOW
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Check-in History</h1>
+          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+            Check-in History
+          </h1>
 
           <p className="mt-3 text-slate-400">
             View all attendees who have checked in to an event.
           </p>
         </div>
 
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <div className="mt-5 min-w-0 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:mt-8 sm:p-6">
           {userRole === "ADMIN" ? (
             <>
               <label
@@ -313,7 +315,7 @@ export default function CheckInHistoryPage() {
             <>
               <p className="mb-2 text-sm font-medium text-slate-400">Event</p>
 
-              <h2 className="text-xl font-semibold text-white">
+              <h2 className="break-words text-lg font-semibold text-white sm:text-xl">
                 {selectedEvent?.name ??
                   (loading ? "Loading event..." : "No event available")}
               </h2>
@@ -321,7 +323,7 @@ export default function CheckInHistoryPage() {
           )}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <div className="mt-4 min-w-0 rounded-2xl border border-slate-800 bg-slate-900 p-3 sm:mt-6 sm:p-6">
           <div className="mb-6">
             <label
               htmlFor="history-search"
@@ -339,13 +341,13 @@ export default function CheckInHistoryPage() {
                 setCurrentPage(1);
               }}
               placeholder="Search by name or email..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+              className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-base text-white outline-none focus:border-blue-500 sm:px-4"
             />
           </div>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="mb-5 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <h2 className="text-xl font-semibold">Check-in Records</h2>
 
-            <div className="flex items-center gap-3">
+            <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
               <label
                 htmlFor="history-sort"
                 className="whitespace-nowrap text-sm text-slate-400"
@@ -366,7 +368,7 @@ export default function CheckInHistoryPage() {
                   );
                   setCurrentPage(1);
                 }}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm text-white outline-none focus:border-blue-500"
+                className="min-h-11 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-base text-white outline-none focus:border-blue-500 sm:w-auto sm:px-4 sm:text-sm"
               >
                 <option value="newest">Check-in Time (Newest)</option>
                 <option value="oldest">Check-in Time (Oldest)</option>
@@ -375,8 +377,8 @@ export default function CheckInHistoryPage() {
               </select>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="rounded-lg border border-green-800 bg-green-950/40 px-4 py-2 text-sm font-semibold text-green-400">
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3">
+              <div className="flex min-h-11 items-center justify-center rounded-lg border border-green-800 bg-green-950/40 px-2 py-2 text-center text-sm font-semibold text-green-400 sm:px-4">
                 Total Check-ins: {loading ? "..." : checkInHistory.length}
               </div>
 
@@ -384,7 +386,7 @@ export default function CheckInHistoryPage() {
                 type="button"
                 onClick={handleExportCSV}
                 disabled={loading || checkInHistory.length === 0}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+                className="min-h-11 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 sm:px-4"
               >
                 Export CSV
               </button>
@@ -400,35 +402,79 @@ export default function CheckInHistoryPage() {
               No check-ins recorded for this event.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[650px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-700 text-slate-400">
-                    <th className="px-4 py-3">#</th>
-                    <th className="px-4 py-3">Attendee</th>
-                    <th className="px-4 py-3">Email</th>
-                    <th className="px-4 py-3">Check-in Time</th>
-                  </tr>
-                </thead>
+            <div className="min-w-0">
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full min-w-[650px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-700 text-slate-400">
+                      <th className="px-4 py-3">#</th>
+                      <th className="px-4 py-3">Attendee</th>
+                      <th className="px-4 py-3">Email</th>
+                      <th className="px-4 py-3">Check-in Time</th>
+                    </tr>
+                  </thead>
 
-                <tbody>
-                  {paginatedHistory.map((attendee) => (
-                    <tr
-                      key={attendee.id}
-                      className="border-b border-slate-800 last:border-0"
-                    >
-                      <td className="px-4 py-4 font-medium text-slate-400">
-                        {attendee.registrationNumber}
-                      </td>
-                      <td className="px-4 py-4 font-medium">
+                  <tbody>
+                    {paginatedHistory.map((attendee) => (
+                      <tr
+                        key={attendee.id}
+                        className="border-b border-slate-800 last:border-0"
+                      >
+                        <td className="px-4 py-4 font-medium text-slate-400">
+                          {attendee.registrationNumber}
+                        </td>
+                        <td className="px-4 py-4 font-medium">
+                          {attendee.firstName} {attendee.lastName}
+                        </td>
+
+                        <td className="px-4 py-4 text-slate-400">
+                          {attendee.email}
+                        </td>
+
+                        <td className="px-4 py-4 text-green-400">
+                          {attendee.checkedInAt
+                            ? new Date(attendee.checkedInAt).toLocaleString(
+                                "en-CA",
+                                {
+                                  dateStyle: "medium",
+                                  timeStyle: "short",
+                                },
+                              )
+                            : ""}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* MOBILE CHECK-IN CARDS */}
+              <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+                {paginatedHistory.map((attendee) => (
+                  <article
+                    key={attendee.id}
+                    className="min-w-0 rounded-xl border border-slate-700 bg-slate-950 p-4"
+                  >
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <h3 className="min-w-0 break-words font-semibold text-white">
                         {attendee.firstName} {attendee.lastName}
-                      </td>
+                      </h3>
 
-                      <td className="px-4 py-4 text-slate-400">
-                        {attendee.email}
-                      </td>
+                      <span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-xs font-medium text-slate-400">
+                        #{attendee.registrationNumber}
+                      </span>
+                    </div>
 
-                      <td className="px-4 py-4 text-green-400">
+                    <p className="break-all text-sm text-slate-400">
+                      {attendee.email}
+                    </p>
+
+                    <div className="mt-4 border-t border-slate-800 pt-3">
+                      <p className="mb-1 text-xs text-slate-500">
+                        Check-in Time
+                      </p>
+
+                      <p className="text-sm font-medium text-green-400">
                         {attendee.checkedInAt
                           ? new Date(attendee.checkedInAt).toLocaleString(
                               "en-CA",
@@ -438,13 +484,14 @@ export default function CheckInHistoryPage() {
                               },
                             )
                           : ""}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
               {filteredHistory.length > ITEMS_PER_PAGE && (
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-700 pt-5">
+                <div className="mt-5 flex flex-col items-center gap-3 border-t border-slate-700 pt-4 sm:mt-6 sm:flex-row sm:justify-between sm:gap-4 sm:pt-5">
                   <p className="text-sm text-slate-400">
                     Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
                     {Math.min(
@@ -454,14 +501,14 @@ export default function CheckInHistoryPage() {
                     of {filteredHistory.length} records
                   </p>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:gap-3">
                     <button
                       type="button"
                       onClick={() =>
                         setCurrentPage((page) => Math.max(1, page - 1))
                       }
                       disabled={currentPage === 1}
-                      className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:px-4"
                     >
                       Previous
                     </button>
@@ -476,7 +523,7 @@ export default function CheckInHistoryPage() {
                         setCurrentPage((page) => Math.min(totalPages, page + 1))
                       }
                       disabled={currentPage === totalPages}
-                      className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:px-4"
                     >
                       Next
                     </button>

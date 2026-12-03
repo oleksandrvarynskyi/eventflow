@@ -139,14 +139,14 @@ export default function EventsTable({
           placeholder="Search events..."
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base text-white lg:text-sm outline-none focus:border-blue-500"
         />
 
         {/* STATUS FILTER */}
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 lg:w-48"
+          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base text-white lg:text-sm outline-none focus:border-blue-500 lg:w-48"
         >
           <option value="all">All Statuses</option>
           <option value="upcoming">Upcoming</option>
@@ -158,7 +158,7 @@ export default function EventsTable({
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 lg:w-56"
+          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base text-white lg:text-sm outline-none focus:border-blue-500 lg:w-56"
         >
           <option value="nearest">Date: Oldest First</option>
           <option value="farthest">Date: Newest First</option>
@@ -168,7 +168,7 @@ export default function EventsTable({
       </div>
 
       {/* TABLE */}
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 lg:block">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="border-b border-slate-700 text-slate-400">
             <tr>
@@ -249,19 +249,102 @@ export default function EventsTable({
         )}
       </div>
 
+      {/* MOBILE EVENT CARDS */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+        {paginatedEvents.map((event) => {
+          const status = getEventStatus(event, now);
+
+          return (
+            <article
+              key={event.id}
+              className="flex min-w-0 flex-col rounded-xl border border-slate-800 bg-slate-900 p-4"
+            >
+              <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                <Link
+                  href={`/${mode}/events/${event.id}`}
+                  className="min-w-0 break-words text-lg font-semibold text-white hover:text-blue-400"
+                >
+                  {event.name}
+                </Link>
+
+                <span
+                  className={`inline-flex shrink-0 rounded-full border px-3 py-1 text-xs font-medium capitalize ${statusStyles[status]}`}
+                >
+                  {status}
+                </span>
+              </div>
+
+              {event.description && (
+                <p className="mb-4 line-clamp-3 break-words text-sm text-slate-400">
+                  {event.description}
+                </p>
+              )}
+
+              <div className="space-y-3 text-sm">
+                <div>
+                  <p className="mb-1 text-xs text-slate-500">Date</p>
+
+                  <p className="text-slate-300">
+                    {new Date(event.startsAt).toLocaleString("en-CA", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-1 text-xs text-slate-500">Location</p>
+
+                  <p className="break-words text-slate-300">
+                    {event.location || "—"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-auto pt-4">
+                <div className="flex gap-2 border-t border-slate-800 pt-4">
+                  <Link
+                    href={`/${mode}/events/${event.id}`}
+                    className="flex min-h-11 flex-1 items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
+                  >
+                    Open Event
+                  </Link>
+
+                  {mode === "admin" && onEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(event)}
+                      className="min-h-11 rounded-lg border border-slate-700 px-5 py-2 text-sm font-medium text-blue-400 transition hover:bg-slate-800"
+                    >
+                      Edit
+                    </button>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+
+        {paginatedEvents.length === 0 && (
+          <p className="rounded-xl border border-slate-800 bg-slate-900 py-10 text-center text-sm text-slate-400 sm:col-span-2">
+            No events found.
+          </p>
+        )}
+      </div>
+
       {/* PAGINATION */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
         <p className="text-sm text-slate-400">
           Showing {startItem}–{endItem} of {filteredEvents.length} events
         </p>
 
         {totalPages > 1 && (
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
             <button
               type="button"
               disabled={currentPage === 1}
               onClick={() => setPage(currentPage - 1)}
-              className="rounded-lg border border-slate-700 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-800"
+              className=" min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-800"
             >
               Previous
             </button>
@@ -274,7 +357,7 @@ export default function EventsTable({
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => setPage(currentPage + 1)}
-              className="rounded-lg border border-slate-700 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-800"
+              className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-800"
             >
               Next
             </button>

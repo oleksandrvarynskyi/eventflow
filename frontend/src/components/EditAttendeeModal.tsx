@@ -71,7 +71,7 @@ export default function EditAttendeeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !loading) {
           onClose();
@@ -82,9 +82,9 @@ export default function EditAttendeeModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-attendee-title"
-        className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 text-white shadow-2xl"
+        className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 text-white shadow-2xl sm:max-h-[90dvh] sm:p-6"
       >
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
           <h2 id="edit-attendee-title" className="text-xl font-bold">
             Edit Attendee
           </h2>
@@ -94,13 +94,13 @@ export default function EditAttendeeModal({
             onClick={onClose}
             disabled={loading}
             aria-label="Close dialog"
-            className="text-2xl text-slate-400 hover:text-white disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
           >
             ×
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
           <div>
             <label
               htmlFor="edit-first-name"
@@ -115,7 +115,7 @@ export default function EditAttendeeModal({
               required
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base outline-none focus:border-blue-500"
             />
           </div>
 
@@ -133,7 +133,7 @@ export default function EditAttendeeModal({
               required
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base outline-none focus:border-blue-500"
             />
           </div>
 
@@ -151,13 +151,13 @@ export default function EditAttendeeModal({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base outline-none focus:border-blue-500"
             />
           </div>
 
           {error && <p className="text-sm text-red-400">{error}</p>}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}

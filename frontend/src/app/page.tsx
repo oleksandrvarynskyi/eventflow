@@ -43,14 +43,14 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
+    <main className="flex min-h-dvh items-center justify-center bg-slate-950 px-4 py-8 text-white sm:px-6">
       <div className="w-full max-w-md">
-        <header className="mb-10 text-center">
+        <header className="mb-6 text-center sm:mb-10">
           <p className="mb-3 text-sm font-bold tracking-[0.3em] text-blue-400">
             EVENTFLOW
           </p>
 
-          <h1 className="text-3xl font-bold">Welcome back</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">Welcome back</h1>
 
           <p className="mt-3 text-sm text-slate-400">
             Sign in to manage your events.
@@ -59,7 +59,7 @@ export default function Home() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl"
+          className="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl sm:p-8"
         >
           <div>
             <label
@@ -77,8 +77,11 @@ export default function Home() {
               onChange={(event) => setUsername(event.target.value)}
               required
               maxLength={100}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-blue-500"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-blue-500 text-base"
               placeholder="Enter your username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
             />
           </div>
 
@@ -97,7 +100,7 @@ export default function Home() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-blue-500"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-blue-500 text-base"
               placeholder="Enter your password"
             />
           </div>
@@ -120,7 +123,7 @@ export default function Home() {
           </button>
         </form>
 
-        <p className="mt-8 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-slate-500 sm:mt-8">
           EventFlow — Event Registration & Check-in System
         </p>
       </div>

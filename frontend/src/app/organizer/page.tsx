@@ -33,10 +33,10 @@ export default function OrganizerDashboard() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-8 text-white">
+    <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-5 text-white md:px-6 md:py-8">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold">Events</h1>
+        <div className="mb-5 sm:mb-8">
+          <h1 className="text-2xl font-bold sm:text-3xl">Events</h1>
 
           <p className="mt-2 text-sm text-slate-400">
             View and manage your assigned events.
@@ -50,7 +50,7 @@ export default function OrganizerDashboard() {
             {error}
           </div>
         ) : events.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900 px-6 py-16 text-center">
+          <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-10 text-center sm:px-6 sm:py-16">
             <h2 className="text-xl font-semibold">No Events Assigned</h2>
 
             <p className="mt-3 text-sm text-slate-400">

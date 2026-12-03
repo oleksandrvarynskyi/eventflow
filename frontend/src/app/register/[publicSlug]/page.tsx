@@ -100,11 +100,11 @@ export default function RegistrationPage() {
     : "";
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-12 text-white">
-      <div className="mx-auto max-w-xl">
+    <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-6 text-white sm:py-12">
+      <div className="mx-auto w-full min-w-0 max-w-xl">
         {/* HEADER */}
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-blue-400">
+        <div className="mb-6 text-center sm:mb-8">
+          <h1 className="text-2xl font-bold tracking-tight text-blue-400 sm:text-3xl">
             EventFlow
           </h1>
           <p className="mt-2 text-sm text-slate-400">Event Registration</p>
@@ -115,25 +115,27 @@ export default function RegistrationPage() {
         )}
 
         {!loading && loadError && (
-          <div className="rounded-2xl border border-red-800 bg-slate-900 p-8 text-center">
+          <div className="rounded-2xl border border-red-800 bg-slate-900 p-5 text-center sm:p-8">
             <h2 className="text-xl font-semibold">Event unavailable</h2>
-            <p className="mt-3 text-slate-400">{loadError}</p>
+            <p className="mt-3 break-words text-slate-400">{loadError}</p>
           </div>
         )}
 
         {!loading && event && (
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-xl">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-xl">
             {/* EVENT DETAILS */}
-            <div className="border-b border-slate-800 p-8">
-              <h2 className="text-2xl font-bold">{event.name}</h2>
+            <div className="border-b border-slate-800 p-5 sm:p-8">
+              <h2 className="break-words text-xl font-bold sm:text-2xl">
+                {event.name}
+              </h2>
 
               {event.description && (
-                <p className="mt-4 whitespace-pre-line text-slate-300">
+                <p className="mt-3 whitespace-pre-line break-words text-slate-300 sm:mt-4">
                   {event.description}
                 </p>
               )}
 
-              <div className="mt-6 space-y-3 text-sm text-slate-300">
+              <div className="mt-4 space-y-3 break-words text-sm text-slate-300 sm:mt-6">
                 <p>📅 {formattedDate} (Calgary time)</p>
 
                 {event.location && <p>📍 {event.location}</p>}
@@ -142,10 +144,10 @@ export default function RegistrationPage() {
 
             {/* SUCCESS */}
             {success ? (
-              <div className="p-8 text-center">
-                <div className="mb-4 text-5xl">✓</div>
+              <div className="p-5 text-center sm:p-8">
+                <div className="mb-4 text-4xl sm:text-5xl">✓</div>
 
-                <h3 className="text-2xl font-bold text-emerald-400">
+                <h3 className="text-xl font-bold text-emerald-400 sm:text-2xl">
                   Registration Successful!
                 </h3>
 
@@ -159,7 +161,10 @@ export default function RegistrationPage() {
               </div>
             ) : (
               /* REGISTRATION FORM */
-              <form onSubmit={handleSubmit} className="space-y-5 p-8">
+              <form
+                onSubmit={handleSubmit}
+                className="min-w-0 space-y-4 p-5 sm:space-y-5 sm:p-8"
+              >
                 <h3 className="text-xl font-semibold">
                   Register for this event
                 </h3>
@@ -180,7 +185,7 @@ export default function RegistrationPage() {
                     autoComplete="given-name"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-base text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -200,7 +205,7 @@ export default function RegistrationPage() {
                     autoComplete="family-name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-base text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -220,12 +225,12 @@ export default function RegistrationPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-base text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
                 {submitError && (
-                  <p role="alert" className="text-sm text-red-400">
+                  <p role="alert" className="break-words text-sm text-red-400">
                     {submitError}
                   </p>
                 )}
@@ -233,7 +238,7 @@ export default function RegistrationPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-500 disabled:opacity-50"
+                  className="min-h-12 w-full rounded-lg bg-blue-600 px-5 py-3 text-base font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? "Registering..." : "Register Now"}
                 </button>
@@ -242,7 +247,7 @@ export default function RegistrationPage() {
           </div>
         )}
 
-        <p className="mt-8 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-slate-500 sm:mt-8">
           Powered by EventFlow
         </p>
       </div>

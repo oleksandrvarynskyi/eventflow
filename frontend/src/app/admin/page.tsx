@@ -402,13 +402,15 @@ export default function AdminDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-8 text-white md:px-8">
+    <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-5 text-white md:px-8 md:py-8">
       <div className="mx-auto w-full max-w-[1600px]">
         {/* EVENTS TABLE */}
         <section className="mb-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-white">Events</h1>
+              <h1 className="text-2xl font-bold text-white sm:text-3xl">
+                Events
+              </h1>
             </div>
 
             <button
@@ -417,7 +419,7 @@ export default function AdminDashboard() {
                 setCreateEventError("");
                 setCreateEventOpen(true);
               }}
-              className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500"
+              className="min-h-11 w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500 sm:w-auto"
             >
               + Create Event
             </button>
@@ -449,7 +451,7 @@ export default function AdminDashboard() {
         {/* EDIT EVENT MODAL */}
         {editEventOpen && selectedEventId !== null && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-4"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget && !updatingEvent) {
                 setEditEventOpen(false);
@@ -460,7 +462,7 @@ export default function AdminDashboard() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="edit-event-title"
-              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+              className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-2xl sm:max-h-[90dvh] sm:p-6"
             >
               <div className="mb-6 flex items-center justify-between">
                 <h2 id="edit-event-title" className="text-xl font-bold">
@@ -472,7 +474,7 @@ export default function AdminDashboard() {
                   onClick={() => setEditEventOpen(false)}
                   disabled={updatingEvent}
                   aria-label="Close dialog"
-                  className="text-2xl text-slate-400 hover:text-white disabled:opacity-50"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
                 >
                   ×
                 </button>
@@ -501,7 +503,7 @@ export default function AdminDashboard() {
                         name: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -524,7 +526,7 @@ export default function AdminDashboard() {
                         description: e.target.value,
                       }))
                     }
-                    className="w-full resize-none rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base resize-none rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -547,7 +549,7 @@ export default function AdminDashboard() {
                         location: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -571,7 +573,7 @@ export default function AdminDashboard() {
                         startsAt: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -595,7 +597,7 @@ export default function AdminDashboard() {
                         endsAt: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base  rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -607,7 +609,7 @@ export default function AdminDashboard() {
                 )}
 
                 {/* ACTIONS */}
-                <div className="flex justify-end gap-3 border-t border-slate-800 pt-5">
+                <div className="flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setEditEventOpen(false)}
@@ -633,7 +635,7 @@ export default function AdminDashboard() {
         {/* CREATE EVENT MODAL */}
         {createEventOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-4"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget && !creatingEvent) {
                 setCreateEventOpen(false);
@@ -644,7 +646,7 @@ export default function AdminDashboard() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="create-event-title"
-              className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+              className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-2xl sm:max-h-[90dvh] sm:p-6"
             >
               <div className="mb-6 flex items-center justify-between">
                 <h2 id="create-event-title" className="text-xl font-bold">
@@ -656,7 +658,7 @@ export default function AdminDashboard() {
                   onClick={() => setCreateEventOpen(false)}
                   disabled={creatingEvent}
                   aria-label="Close dialog"
-                  className="text-2xl text-slate-400 hover:text-white disabled:opacity-50"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
                 >
                   ×
                 </button>
@@ -685,7 +687,7 @@ export default function AdminDashboard() {
                       }))
                     }
                     placeholder="Scientific Conference 2026"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -708,7 +710,7 @@ export default function AdminDashboard() {
                       }))
                     }
                     placeholder="Optional event description"
-                    className="w-full resize-none rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base resize-none rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -731,7 +733,7 @@ export default function AdminDashboard() {
                       }))
                     }
                     placeholder="Calgary, Alberta"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -754,7 +756,7 @@ export default function AdminDashboard() {
                         startsAt: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -777,7 +779,7 @@ export default function AdminDashboard() {
                         endsAt: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
+                    className="w-full min-w-0 text-base  rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -787,7 +789,7 @@ export default function AdminDashboard() {
                   </p>
                 )}
 
-                <div className="flex justify-end gap-3 border-t border-slate-800 pt-5">
+                <div className="flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setCreateEventOpen(false)}

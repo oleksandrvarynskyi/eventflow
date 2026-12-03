@@ -357,11 +357,13 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-8 text-white md:px-8">
+    <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-5 text-white md:px-8 md:py-8">
       {/* PAGE HEADER */}
-      <header className="mb-9 flex flex-wrap items-center justify-between gap-6">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-9 sm:gap-6">
         <div>
-          <h1 className="text-3xl font-bold text-white">Users Management</h1>
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">
+            Users Management
+          </h1>
 
           <p className="mt-2 text-sm text-slate-400">
             Create and manage organizer and reception accounts.
@@ -375,7 +377,7 @@ export default function AdminUsersPage() {
             setFormError("");
             setShowForm(true);
           }}
-          className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+          className="min-h-11 w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-500 sm:w-auto"
         >
           + Add User
         </button>
@@ -387,7 +389,7 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      <section className="overflow-x-auto rounded-2xl border border-slate-700/70 bg-slate-900 text-white shadow-lg shadow-black/10">
+      <section className="hidden overflow-x-auto rounded-2xl border border-slate-700/70 bg-slate-900 text-white shadow-lg shadow-black/10 lg:block">
         <table className="w-full min-w-[850px] text-left text-sm">
           <thead className="border-b border-slate-700 bg-slate-800/60 text-xs uppercase tracking-wider text-slate-400">
             <tr>
@@ -464,17 +466,94 @@ export default function AdminUsersPage() {
         </table>
       </section>
 
+      {/* MOBILE USER CARDS */}
+      <section className="grid gap-3 sm:grid-cols-2 lg:hidden">
+        {users.map((user) => (
+          <article
+            key={user.id}
+            className="flex min-w-0 flex-col rounded-xl border border-slate-700 bg-slate-900 p-4"
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="min-w-0 break-all text-lg font-semibold text-white">
+                {user.username}
+              </h2>
+
+              <span
+                className={
+                  user.isActive
+                    ? "inline-flex rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400"
+                    : "inline-flex rounded-full bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400"
+                }
+              >
+                {user.isActive ? "Active" : "Inactive"}
+              </span>
+            </div>
+
+            <div className="space-y-3 text-sm">
+              <div>
+                <p className="mb-1 text-xs text-slate-500">Name</p>
+                <p className="break-words text-slate-200">{user.name || "—"}</p>
+              </div>
+
+              <div>
+                <p className="mb-1 text-xs text-slate-500">Email</p>
+                <p className="break-all text-slate-400">{user.email || "—"}</p>
+              </div>
+
+              <div>
+                <p className="mb-1 text-xs text-slate-500">Role</p>
+
+                <span className="inline-flex rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold tracking-wide text-blue-300">
+                  {user.role}
+                </span>
+              </div>
+            </div>
+
+            {user.role !== "ADMIN" && (
+              <div className="mt-auto pt-4">
+                <div className="grid grid-cols-2 gap-2 border-t border-slate-800 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(user)}
+                    className="min-h-11 rounded-lg border border-blue-500/40 bg-blue-500/10 px-3 py-2 text-sm font-medium text-blue-300 transition hover:bg-blue-500/20"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openResetPassword(user)}
+                    className="min-h-11 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-sm font-medium text-orange-300 transition hover:bg-orange-500/20"
+                  >
+                    Reset Password
+                  </button>
+                </div>
+              </div>
+            )}
+          </article>
+        ))}
+
+        {users.length === 0 && (
+          <p className="rounded-xl border border-slate-700 bg-slate-900 p-8 text-center text-sm text-slate-400 sm:col-span-2">
+            No users found.
+          </p>
+        )}
+      </section>
+
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-4">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-user-title"
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 text-white shadow-2xl md:p-8"
+            className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-3xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 text-white shadow-2xl sm:max-h-[90dvh] sm:p-6 md:p-8"
           >
-            <div className="mb-7 flex items-start justify-between gap-4">
+            <div className="mb-5 flex items-start justify-between gap-3 sm:mb-7 sm:gap-4">
               <div>
-                <h2 id="add-user-title" className="text-2xl font-bold">
+                <h2
+                  id="add-user-title"
+                  className="text-xl font-bold sm:text-2xl"
+                >
                   Add User
                 </h2>
                 <p className="mt-1 text-sm text-slate-400">
@@ -486,7 +565,7 @@ export default function AdminUsersPage() {
                 aria-label="Close"
                 onClick={() => setShowForm(false)}
                 disabled={saving}
-                className="text-2xl text-slate-400 hover:text-white disabled:opacity-50"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
               >
                 &times;
               </button>
@@ -504,7 +583,7 @@ export default function AdminUsersPage() {
                     onChange={(e) =>
                       setForm({ ...form, username: e.target.value })
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -512,7 +591,7 @@ export default function AdminUsersPage() {
                   <input
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -523,7 +602,7 @@ export default function AdminUsersPage() {
                     onChange={(e) =>
                       setForm({ ...form, email: e.target.value })
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -542,7 +621,7 @@ export default function AdminUsersPage() {
                             : current.eventIds,
                       }));
                     }}
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   >
                     <option value="ORGANIZER">Organizer</option>
                     <option value="RECEPTION">Reception</option>
@@ -560,7 +639,7 @@ export default function AdminUsersPage() {
                     onChange={(e) =>
                       setForm({ ...form, password: e.target.value })
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -575,11 +654,11 @@ export default function AdminUsersPage() {
                     onChange={(e) =>
                       setForm({ ...form, confirmPassword: e.target.value })
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
               </div>
-              <fieldset className="rounded-xl border border-slate-700 bg-slate-950/40 p-5">
+              <fieldset className="min-w-0 rounded-xl border border-slate-700 bg-slate-950/40 p-3 sm:p-5">
                 <legend className="px-2 text-sm font-semibold text-slate-200">
                   Assigned Events
                 </legend>
@@ -590,7 +669,7 @@ export default function AdminUsersPage() {
                     {events.map((event) => (
                       <label
                         key={event.id}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 text-sm hover:bg-slate-800"
+                        className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-slate-800 bg-slate-900 px-3 py-3 text-sm hover:bg-slate-800 sm:px-4"
                       >
                         <input
                           type={
@@ -601,11 +680,13 @@ export default function AdminUsersPage() {
                               ? "create-reception-event"
                               : undefined
                           }
-                          className="h-4 w-4 accent-blue-500"
+                          className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4"
                           checked={form.eventIds.includes(event.id)}
                           onChange={() => toggleEvent(event.id)}
                         />
-                        <span>{event.name}</span>
+                        <span className="min-w-0 break-words">
+                          {event.name}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -616,19 +697,19 @@ export default function AdminUsersPage() {
                   {formError}
                 </p>
               )}
-              <div className="flex justify-end gap-3 border-t border-slate-800 pt-5">
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => setShowForm(false)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-5 py-2.5 text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 px-5 py-2.5 text-slate-200 hover:bg-slate-700 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                  className="min-h-11 rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
                 >
                   {saving ? "Creating..." : "Create User"}
                 </button>
@@ -639,16 +720,19 @@ export default function AdminUsersPage() {
       )}
 
       {editingUserId !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-4">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-user-title"
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 text-white shadow-2xl md:p-8"
+            className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-3xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 text-white shadow-2xl sm:max-h-[90dvh] sm:p-6 md:p-8"
           >
-            <div className="mb-7 flex items-start justify-between gap-4">
+            <div className="mb-5 flex items-start justify-between gap-3 sm:mb-7 sm:gap-4">
               <div>
-                <h2 id="edit-user-title" className="text-2xl font-bold">
+                <h2
+                  id="edit-user-title"
+                  className="text-xl font-bold sm:text-2xl"
+                >
                   Edit User
                 </h2>
                 <p className="mt-1 text-sm text-slate-400">
@@ -660,7 +744,7 @@ export default function AdminUsersPage() {
                 aria-label="Close"
                 disabled={saving}
                 onClick={() => setEditingUserId(null)}
-                className="text-2xl text-slate-400 hover:text-white disabled:opacity-50"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
               >
                 &times;
               </button>
@@ -677,7 +761,7 @@ export default function AdminUsersPage() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, username: e.target.value })
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -687,7 +771,7 @@ export default function AdminUsersPage() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, name: e.target.value })
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -698,7 +782,7 @@ export default function AdminUsersPage() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, email: e.target.value })
                     }
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -717,7 +801,7 @@ export default function AdminUsersPage() {
                             : current.eventIds,
                       }));
                     }}
-                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
+                    className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500"
                   >
                     <option value="ORGANIZER">Organizer</option>
                     <option value="RECEPTION">Reception</option>
@@ -727,7 +811,7 @@ export default function AdminUsersPage() {
               <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-700 bg-slate-950/40 p-4 text-sm">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 accent-blue-500"
+                  className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4"
                   checked={editForm.isActive}
                   onChange={(e) =>
                     setEditForm({ ...editForm, isActive: e.target.checked })
@@ -735,7 +819,7 @@ export default function AdminUsersPage() {
                 />
                 <span className="font-medium">Active account</span>
               </label>
-              <fieldset className="rounded-xl border border-slate-700 bg-slate-950/40 p-5">
+              <fieldset className="min-w-0 rounded-xl border border-slate-700 bg-slate-950/40 p-3 sm:p-5">
                 <legend className="px-2 text-sm font-semibold text-slate-200">
                   Assigned Events
                 </legend>
@@ -746,7 +830,7 @@ export default function AdminUsersPage() {
                     {events.map((event) => (
                       <label
                         key={event.id}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 text-sm hover:bg-slate-800"
+                        className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-slate-800 bg-slate-900 px-3 py-3 text-sm hover:bg-slate-800 sm:px-4"
                       >
                         <input
                           type={
@@ -757,11 +841,13 @@ export default function AdminUsersPage() {
                               ? "edit-reception-event"
                               : undefined
                           }
-                          className="h-4 w-4 accent-blue-500"
+                          className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4"
                           checked={editForm.eventIds.includes(event.id)}
                           onChange={() => toggleEditEvent(event.id)}
                         />
-                        <span>{event.name}</span>
+                        <span className="min-w-0 break-words">
+                          {event.name}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -772,19 +858,19 @@ export default function AdminUsersPage() {
                   {editError}
                 </p>
               )}
-              <div className="flex justify-end gap-3 border-t border-slate-800 pt-5">
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => setEditingUserId(null)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-5 py-2.5 text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 px-5 py-2.5 text-slate-200 hover:bg-slate-700 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                  className="min-h-11 rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
                 >
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
@@ -795,8 +881,8 @@ export default function AdminUsersPage() {
       )}
 
       {resetPasswordUserId !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6 text-white shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-4">
+          <div className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-md overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-4 text-white shadow-2xl sm:max-h-[90dvh] sm:p-6">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-semibold">Reset Password</h2>
 
@@ -804,7 +890,8 @@ export default function AdminUsersPage() {
                 type="button"
                 disabled={resettingPassword}
                 onClick={() => setResetPasswordUserId(null)}
-                className="text-slate-400 transition hover:text-white"
+                aria-label="Close"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 transition hover:bg-slate-800 hover:text-white disabled:opacity-50"
               >
                 &times;
               </button>
@@ -826,7 +913,7 @@ export default function AdminUsersPage() {
                   autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
+                  className="mt-1 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 p-3 text-base text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
                 />
               </label>
 
@@ -840,7 +927,7 @@ export default function AdminUsersPage() {
                   autoComplete="new-password"
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
+                  className="mt-1 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 p-3 text-base text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
                 />
               </label>
 
@@ -856,12 +943,12 @@ export default function AdminUsersPage() {
                 </p>
               )}
 
-              <div className="flex justify-end gap-3 pt-4">
+              <div className="flex flex-col-reverse gap-3 pt-4 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   disabled={resettingPassword}
                   onClick={() => setResetPasswordUserId(null)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-5 py-2 text-slate-200 transition hover:bg-slate-700"
+                  className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 px-5 py-2 text-slate-200 transition hover:bg-slate-700"
                 >
                   Close
                 </button>
@@ -869,7 +956,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={resettingPassword}
-                  className="rounded-lg bg-orange-600 px-5 py-2 text-white hover:bg-orange-700 disabled:opacity-50"
+                  className="min-h-11 rounded-lg bg-orange-600 px-5 py-2 text-white hover:bg-orange-700 disabled:opacity-50"
                 >
                   {resettingPassword ? "Updating..." : "Reset Password"}
                 </button>

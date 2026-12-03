@@ -255,7 +255,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
 
   if (eventsLoading) {
     return (
-      <main className="min-h-screen bg-slate-950 px-4 py-8 text-white md:px-8">
+      <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-5 text-white md:px-8 md:py-8">
         <p className="text-slate-400">Loading event...</p>
       </main>
     );
@@ -263,18 +263,18 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
 
   if (!selectedEvent) {
     return (
-      <main className="min-h-screen bg-slate-950 px-4 py-8 text-white md:px-8">
+      <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-5 text-white md:px-8 md:py-8">
         <p className="text-red-400">Event not found.</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-8 text-white md:px-8">
+    <main className="min-h-dvh min-w-0 bg-slate-950 px-4 py-5 text-white md:px-8 md:py-8">
       {resendMessage && (
         <div
           role="status"
-          className={`fixed right-6 top-6 z-50 rounded-xl border px-5 py-4 shadow-xl ${
+          className={`fixed inset-x-4 top-4 z-50 break-words rounded-xl border px-4 py-3 text-sm shadow-xl sm:left-auto sm:right-6 sm:top-6 sm:max-w-md sm:px-5 sm:py-4 ${
             resendError
               ? "border-red-500 bg-red-950 text-red-200"
               : "border-emerald-500 bg-emerald-950 text-emerald-200"
@@ -285,7 +285,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
       )}
       <div className="mx-auto w-full max-w-[1600px]">
         {/* EVENT DETAILS HEADER */}
-        <header className="mb-8">
+        <header className="mb-6 sm:mb-8">
           {eventsLoading ? (
             <p className="text-slate-400">Loading event...</p>
           ) : selectedEvent ? (
@@ -295,14 +295,14 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
               </p>
 
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <h1 className="text-3xl font-bold text-white">
+                <h1 className="min-w-0 break-words text-2xl font-bold text-white sm:text-3xl">
                   {selectedEvent.name}
                 </h1>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
                   <Link
                     href={`/reception?eventId=${selectedEventId}`}
-                    className="rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+                    className="flex min-h-11 items-center justify-center text-center rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
                   >
                     Open Reception →
                   </Link>
@@ -311,7 +311,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                     type="button"
                     onClick={() => void handleCopyRegistrationLink()}
                     disabled={!selectedEvent.publicSlug}
-                    className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-h-11 items-center justify-center text-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {linkCopied ? "✓ Copied!" : "🔗 Copy Registration Link"}
                   </button>
@@ -324,7 +324,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                 </p>
               )}
 
-              <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-400">
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 break-words text-sm text-slate-400">
                 <span>
                   {new Date(selectedEvent.startsAt).toLocaleString("en-CA")}
                 </span>
@@ -346,11 +346,11 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
         </header>
 
         {/* TABS */}
-        <div className="mb-6 flex gap-6 border-b border-slate-800">
+        <div className="mb-6 flex gap-3 border-b border-slate-800 sm:gap-6">
           <button
             type="button"
             onClick={() => setActiveTab("registrations")}
-            className={`border-b-2 pb-4 text-sm font-semibold transition ${
+            className={`min-h-12 flex-1 border-b-2 px-1 pb-3 text-center text-sm font-semibold transition sm:flex-none sm:px-0 sm:pb-4 ${
               activeTab === "registrations"
                 ? "border-blue-500 text-blue-400"
                 : "border-transparent text-slate-400 hover:text-white"
@@ -362,7 +362,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab("attendance")}
-            className={`border-b-2 pb-4 text-sm font-semibold transition ${
+            className={`min-h-12 flex-1 border-b-2 px-1 pb-3 text-center text-sm font-semibold transition sm:flex-none sm:px-0 sm:pb-4 ${
               activeTab === "attendance"
                 ? "border-blue-500 text-blue-400"
                 : "border-transparent text-slate-400 hover:text-white"
@@ -374,7 +374,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
 
         {/* REGISTRATIONS TAB */}
         {activeTab === "registrations" && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <section className="min-w-0 rounded-xl border border-slate-800 bg-slate-900 p-3 sm:p-5">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-semibold">Registrations</h2>
@@ -390,7 +390,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                 type="button"
                 onClick={() => setAddModalOpen(true)}
                 disabled={selectedEventId === null}
-                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500 disabled:opacity-50"
+                className="min-h-11 w-full sm:w-auto rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500 disabled:opacity-50"
               >
                 + Add Attendee
               </button>
@@ -402,11 +402,11 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
               placeholder="Search by name or email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="mb-5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
+              className="mb-5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base lg:text-sm outline-none focus:border-blue-500"
             />
 
             {/* TABLE */}
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[700px] text-left text-sm">
                 <thead className="border-b border-slate-700 text-slate-400">
                   <tr>
@@ -492,6 +492,79 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                 </p>
               )}
             </div>
+            {/* MOBILE ATTENDEE CARDS */}
+            <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+              {filteredAttendees.map((attendee) => (
+                <article
+                  key={attendee.id}
+                  className="flex min-w-0 flex-col rounded-xl border border-slate-700 bg-slate-950 p-4"
+                >
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-400">
+                      #{attendee.registrationNumber}
+                    </span>
+
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-medium ${
+                        attendee.checkedInAt
+                          ? "bg-green-950 text-green-400"
+                          : "bg-yellow-950 text-yellow-400"
+                      }`}
+                    >
+                      {attendee.checkedInAt ? "Checked In" : "Expected"}
+                    </span>
+                  </div>
+
+                  <h3 className="break-words font-semibold text-white">
+                    {attendee.firstName} {attendee.lastName}
+                  </h3>
+
+                  <p className="mt-1 break-all text-sm text-slate-400">
+                    {attendee.email}
+                  </p>
+
+                  <div className="mt-auto pt-4">
+                    <div className="grid grid-cols-3 gap-2 border-t border-slate-800 pt-3">
+                      <button
+                        type="button"
+                        onClick={() => setEditingAttendee(attendee)}
+                        className="min-h-11 rounded-lg border border-slate-700 px-2 py-2 text-xs font-medium text-blue-400 hover:bg-slate-800"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleResendTicket(attendee)}
+                        disabled={resendingId !== null}
+                        className="min-h-11 rounded-lg border border-slate-700 px-2 py-2 text-xs font-medium text-emerald-400 hover:bg-slate-800 disabled:opacity-50"
+                      >
+                        {resendingId === attendee.id
+                          ? "Sending..."
+                          : "Resend Ticket"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeletingAttendee(attendee);
+                          setDeleteError("");
+                        }}
+                        className="min-h-11 rounded-lg border border-slate-700 px-2 py-2 text-xs font-medium text-red-400 hover:bg-slate-800"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+              {!statsLoading && filteredAttendees.length === 0 && (
+                <p className="py-8 text-center text-sm text-slate-400 sm:col-span-2">
+                  No attendees found.
+                </p>
+              )}
+            </div>
           </section>
         )}
 
@@ -503,34 +576,36 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
             </h2>
 
             {/* STATISTICS */}
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-                <p className="text-sm text-slate-400">Total Registered</p>
-                <p className="mt-3 text-3xl font-bold">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              <div className="rounded-xl border border-slate-800 bg-slate-900 min-w-0 p-3 sm:p-6">
+                <p className="text-xs sm:text-sm text-slate-400">
+                  Total Registered
+                </p>
+                <p className="mt-2 break-all text-xl sm:mt-3 sm:text-3xl font-bold">
                   {statsLoading ? "..." : totalAttendees}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-green-900 bg-green-950/30 p-6">
-                <p className="text-sm text-green-400">Checked In</p>
-                <p className="mt-3 text-3xl font-bold text-green-400">
+              <div className="rounded-xl border border-green-900 bg-green-950/30 min-w-0 p-3 sm:p-6">
+                <p className="text-xs sm:text-sm text-green-400">Checked In</p>
+                <p className="mt-2 break-all text-xl sm:mt-3 sm:text-3xl font-bold text-green-400">
                   {statsLoading ? "..." : checkedIn}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-blue-900 bg-blue-950/30 p-6">
-                <p className="text-sm text-blue-400">Expected</p>
-                <p className="mt-3 text-3xl font-bold text-blue-400">
+              <div className="rounded-xl border border-blue-900 bg-blue-950/30 min-w-0 p-3 sm:p-6">
+                <p className="text-xs sm:text-sm text-blue-400">Expected</p>
+                <p className="mt-2 break-all text-xl sm:mt-3 sm:text-3xl font-bold text-blue-400">
                   {statsLoading ? "..." : expected}
                 </p>
               </div>
             </div>
 
             {/* RECENT CHECK-INS */}
-            <div className="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <div className="mt-6 min-w-0 rounded-xl border border-slate-800 bg-slate-900 p-3 sm:mt-8 sm:p-5">
               <h3 className="mb-5 text-lg font-semibold">Recent Check-ins</h3>
 
-              <div className="overflow-x-auto">
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[500px] text-left text-sm">
                   <thead className="border-b border-slate-700 text-slate-400">
                     <tr>
@@ -572,6 +647,35 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                   </p>
                 )}
               </div>
+              {/* MOBILE RECENT CHECK-INS */}
+              <div className="space-y-3 md:hidden">
+                {recentCheckIns.map((attendee) => (
+                  <article
+                    key={attendee.id}
+                    className="min-w-0 rounded-lg border border-slate-800 bg-slate-950 p-3"
+                  >
+                    <p className="break-words font-medium text-white">
+                      {attendee.firstName} {attendee.lastName}
+                    </p>
+
+                    <p className="mt-1 break-all text-sm text-slate-400">
+                      {attendee.email}
+                    </p>
+
+                    <p className="mt-2 text-xs text-emerald-400">
+                      {attendee.checkedInAt
+                        ? new Date(attendee.checkedInAt).toLocaleString("en-CA")
+                        : ""}
+                    </p>
+                  </article>
+                ))}
+
+                {!statsLoading && recentCheckIns.length === 0 && (
+                  <p className="py-8 text-center text-sm text-slate-400">
+                    No check-ins yet.
+                  </p>
+                )}
+              </div>
             </div>
           </section>
         )}
@@ -579,7 +683,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
         {/* ADD ATTENDEE MODAL */}
         {addModalOpen && selectedEventId !== null && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-4"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) {
                 setAddModalOpen(false);
@@ -590,7 +694,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
               role="dialog"
               aria-modal="true"
               aria-labelledby="add-attendee-title"
-              className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+              className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-2xl sm:max-h-[90dvh] sm:p-6"
             >
               <div className="flex items-center justify-between">
                 <h2 id="add-attendee-title" className="text-xl font-bold">
@@ -601,7 +705,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                   type="button"
                   onClick={() => setAddModalOpen(false)}
                   aria-label="Close dialog"
-                  className="text-2xl text-slate-400 hover:text-white"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-800 hover:text-white"
                 >
                   ×
                 </button>
@@ -636,7 +740,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
         {/* DELETE ATTENDEE MODAL */}
         {deletingAttendee && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-4"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget && !deleteLoading) {
                 setDeletingAttendee(null);
@@ -648,7 +752,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
               aria-modal="true"
               aria-labelledby="delete-attendee-title"
               aria-describedby="delete-attendee-description"
-              className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+              className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-md overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-2xl sm:max-h-[90dvh] sm:p-6"
             >
               <h2
                 id="delete-attendee-title"
@@ -676,7 +780,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                 <p className="mt-4 text-sm text-red-400">{deleteError}</p>
               )}
 
-              <div className="mt-8 flex justify-end gap-3">
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:mt-8 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setDeletingAttendee(null)}

@@ -136,13 +136,15 @@ export default function QRScanner({ onScan }: QRScannerProps) {
   }, []);
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       <div
         id="qr-reader"
-        className="w-full overflow-hidden rounded-xl border border-slate-700 bg-black"
+        className="w-full min-w-0 overflow-hidden rounded-xl border border-slate-700 bg-black"
       />
 
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && (
+        <p className="mt-3 break-words text-sm text-red-400">{error}</p>
+      )}
     </div>
   );
 }

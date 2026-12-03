@@ -64,10 +64,8 @@ export default function AddAttendeeForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 rounded-xl border border-slate-700 bg-slate-950 p-5"
+      className="mt-4 min-w-0 rounded-xl border border-slate-700 bg-slate-950 p-3 sm:mt-6 sm:p-5"
     >
-      <h2 className="mb-4 text-lg font-semibold">Add Attendee</h2>
-
       <div className="space-y-3">
         <input
           type="text"
@@ -76,7 +74,7 @@ export default function AddAttendeeForm({
           onChange={(e) => setFirstName(e.target.value)}
           required
           maxLength={100}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 outline-none focus:border-blue-500"
+          className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base outline-none focus:border-blue-500"
         />
 
         <input
@@ -86,7 +84,7 @@ export default function AddAttendeeForm({
           onChange={(e) => setLastName(e.target.value)}
           required
           maxLength={100}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 outline-none focus:border-blue-500"
+          className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base outline-none focus:border-blue-500"
         />
 
         <input
@@ -95,14 +93,14 @@ export default function AddAttendeeForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 outline-none focus:border-blue-500"
+          className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base outline-none focus:border-blue-500"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="mt-4 w-full rounded-lg bg-green-600 px-4 py-3 font-semibold transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-4 min-h-11 w-full rounded-lg bg-green-600 px-4 py-3 font-semibold transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Registering..." : "Register Attendee"}
       </button>
