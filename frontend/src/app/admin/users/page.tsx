@@ -83,6 +83,10 @@ export default function AdminUsersPage() {
 
   const [editError, setEditError] = useState("");
 
+  const [deletingUser, setDeletingUser] = useState<User | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
   async function loadUsers() {
     const response = await fetch("/api/admin/users", {
       cache: "no-store",
@@ -348,6 +352,46 @@ export default function AdminUsersPage() {
     }
   }
 
+  function openDelete(user: User) {
+    if (user.role === "ADMIN") return;
+
+    setDeleteError("");
+    setDeletingUser(user);
+  }
+
+  async function handleDelete() {
+    if (!deletingUser || deleting || deletingUser.role === "ADMIN") {
+      return;
+    }
+
+    setDeleting(true);
+    setDeleteError("");
+
+    try {
+      const response = await fetch(`/api/admin/users/${deletingUser.id}`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to delete user");
+      }
+
+      setUsers((current) =>
+        current.filter((user) => user.id !== deletingUser.id),
+      );
+
+      setDeletingUser(null);
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Failed to delete user",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   if (loading) {
     return (
       <main className="mx-auto max-w-6xl p-8">
@@ -445,9 +489,17 @@ export default function AdminUsersPage() {
                       <button
                         type="button"
                         onClick={() => openResetPassword(user)}
-                        className="rounded-lg border border-orange-500/40 bg-orange-500/10 px-4 py-2 text-sm font-medium text-orange-300 transition hover:border-orange-400 hover:bg-orange-500/20"
+                        className="min-h-11 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-sm font-medium text-orange-300 transition hover:bg-orange-500/20"
                       >
                         Reset Password
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openDelete(user)}
+                        className="col-span-2 min-h-11 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20"
+                      >
+                        Delete
                       </button>
                     </div>
                   )}
@@ -523,9 +575,17 @@ export default function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={() => openResetPassword(user)}
-                    className="min-h-11 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-sm font-medium text-orange-300 transition hover:bg-orange-500/20"
+                    className="rounded-lg border border-orange-500/40 bg-orange-500/10 px-4 py-2 text-sm font-medium text-orange-300 transition hover:border-orange-400 hover:bg-orange-500/20"
                   >
                     Reset Password
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openDelete(user)}
+                    className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:border-red-400 hover:bg-red-500/20"
+                  >
+                    Delete
                   </button>
                 </div>
               </div>
@@ -962,6 +1022,77 @@ export default function AdminUsersPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {deletingUser !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-user-title"
+            className="max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-md overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-4 text-white shadow-2xl sm:p-6"
+          >
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <h2 id="delete-user-title" className="text-xl font-semibold">
+                Delete User
+              </h2>
+
+              <button
+                type="button"
+                aria-label="Close"
+                disabled={deleting}
+                onClick={() => setDeletingUser(null)}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 transition hover:bg-slate-800 hover:text-white disabled:opacity-50"
+              >
+                &times;
+              </button>
+            </div>
+
+            <p className="break-words text-sm text-slate-300">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-white">
+                {deletingUser.username}
+              </span>
+              ?
+            </p>
+
+            <p className="mt-3 text-sm text-slate-400">
+              This account and its event assignments will be permanently
+              deleted. Events, attendees, and check-in history will not be
+              affected.
+            </p>
+
+            <p className="mt-3 text-sm font-medium text-red-400">
+              This action cannot be undone.
+            </p>
+
+            {deleteError && (
+              <p role="alert" className="mt-4 text-sm text-red-400">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeletingUser(null)}
+                className="min-h-11 rounded-lg border border-slate-700 bg-slate-800 px-5 py-2.5 text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDelete}
+                className="min-h-11 rounded-lg bg-red-600 px-5 py-2.5 font-semibold text-white transition hover:bg-red-500 disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Delete User"}
+              </button>
+            </div>
           </div>
         </div>
       )}

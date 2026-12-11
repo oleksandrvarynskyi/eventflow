@@ -1,3 +1,7 @@
+# Environment variables
+.env
+.env.*
+!.env.example
 
 # AI-generated tooling instructions
 backend/.agents/
@@ -7,3 +11,8 @@ backend/.devin/
 
 # Local database backups
 /backups/
+*.dump
+
+# Operating system files
+.DS_Store
+Thumbs.db

@@ -525,6 +525,48 @@ export class UsersService {
     };
   }
 
+  async delete(adminId: number, userId: number) {
+    return db.transaction(async (tx) => {
+      const users = await tx.orm.public.User.all();
+
+      const admin = users.find((item) => item.id === adminId);
+      const user = users.find((item) => item.id === userId);
+
+      if (!admin || !admin.isActive || admin.role !== 'ADMIN') {
+        throw new BadRequestException('Invalid administrator');
+      }
+
+      if (!user || user.organizationId !== admin.organizationId) {
+        throw new NotFoundException('User not found');
+      }
+
+      if (user.role === 'ADMIN') {
+        throw new BadRequestException(
+          'Administrator accounts cannot be deleted',
+        );
+      }
+
+      const assignments = await tx.orm.public.UserEvent.all();
+
+      for (const assignment of assignments) {
+        if (assignment.userId === userId) {
+          await tx.orm.public.UserEvent.where({
+            id: assignment.id,
+          }).delete();
+        }
+      }
+
+      await tx.orm.public.User.where({
+        id: userId,
+      }).delete();
+
+      return {
+        success: true,
+        message: 'User deleted successfully',
+      };
+    });
+  }
+
   async resetPassword(adminId: number, userId: number, newPassword: string) {
     const users = await db.orm.public.User.all();
 

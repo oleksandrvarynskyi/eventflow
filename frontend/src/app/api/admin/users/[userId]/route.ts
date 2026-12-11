@@ -64,3 +64,53 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     );
   }
 }
+
+export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const user = await getUserSession();
+
+  if (!user || user.role !== "ADMIN") {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  }
+
+  const authorization = await getBackendAuthorization();
+
+  if (!authorization) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  const backendUrl = process.env.BACKEND_API_URL;
+
+  if (!backendUrl) {
+    return NextResponse.json(
+      { message: "Backend URL is not configured" },
+      { status: 500 },
+    );
+  }
+
+  const { userId } = await context.params;
+
+  if (!/^[1-9]\d*$/.test(userId)) {
+    return NextResponse.json({ message: "Invalid user ID" }, { status: 400 });
+  }
+
+  try {
+    const response = await fetch(`${backendUrl}/users/${userId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: authorization,
+      },
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    return NextResponse.json(data, {
+      status: response.status,
+    });
+  } catch {
+    return NextResponse.json(
+      { message: "Failed to delete user" },
+      { status: 502 },
+    );
+  }
+}

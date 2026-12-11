@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -67,6 +68,18 @@ export class UsersController {
       userId,
       body?.eventIds,
     );
+  }
+
+  @Delete(':userId')
+  async delete(
+    @Req() request: AuthenticatedRequest,
+    @Param('userId', ParseIntPipe) userId: number,
+  ) {
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      throw new BadRequestException('Invalid user ID');
+    }
+
+    return this.usersService.delete(request.user!.id, userId);
   }
 
   @Patch(':userId/password')
