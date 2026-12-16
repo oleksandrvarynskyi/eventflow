@@ -45,6 +45,8 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>("registrations");
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [editingAttendee, setEditingAttendee] = useState<Attendee | null>(null);
 
@@ -209,6 +211,14 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
       }
 
       setDeletingAttendee(null);
+
+      setCurrentPage(
+        Math.min(
+          activePage,
+          Math.max(1, Math.ceil((filteredAttendees.length - 1) / pageSize)),
+        ),
+      );
+
       await loadAttendees();
     } catch {
       setDeleteError("Unable to delete attendee. Please try again.");
@@ -241,6 +251,28 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
       );
     })
     .sort((a, b) => a.id - b.id);
+
+  // Pagination
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredAttendees.length / pageSize),
+  );
+
+  const activePage = Math.min(currentPage, totalPages);
+  const startIndex = (activePage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, filteredAttendees.length);
+
+  const paginatedAttendees = filteredAttendees.slice(startIndex, endIndex);
+
+  const firstVisiblePage = Math.max(
+    1,
+    Math.min(activePage - 2, totalPages - 4),
+  );
+
+  const visiblePages = Array.from(
+    { length: Math.min(5, totalPages) },
+    (_, index) => firstVisiblePage + index,
+  );
 
   // Recent check-ins
   const recentCheckIns = attendees
@@ -401,7 +433,10 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
               type="search"
               placeholder="Search by name or email..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               className="mb-5 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base lg:text-sm outline-none focus:border-blue-500"
             />
 
@@ -421,7 +456,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                 </thead>
 
                 <tbody>
-                  {filteredAttendees.map((attendee) => (
+                  {paginatedAttendees.map((attendee) => (
                     <tr
                       key={attendee.id}
                       className="border-b border-slate-800 transition hover:bg-slate-800/50"
@@ -494,7 +529,7 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
             </div>
             {/* MOBILE ATTENDEE CARDS */}
             <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
-              {filteredAttendees.map((attendee) => (
+              {paginatedAttendees.map((attendee) => (
                 <article
                   key={attendee.id}
                   className="flex min-w-0 flex-col rounded-xl border border-slate-700 bg-slate-950 p-4"
@@ -565,6 +600,85 @@ export default function EventDetails({ eventId, role = "ADMIN" }: Props) {
                 </p>
               )}
             </div>
+
+            {/* PAGINATION */}
+            {!statsLoading && (
+              <div className="mt-5 flex flex-col gap-4 border-t border-slate-800 pt-5 xl:flex-row xl:items-center xl:justify-between">
+                <p className="text-sm text-slate-400">
+                  Showing{" "}
+                  <span className="font-medium text-white">
+                    {filteredAttendees.length === 0 ? 0 : startIndex + 1}–
+                    {endIndex}
+                  </span>{" "}
+                  of {filteredAttendees.length} attendees
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label
+                    htmlFor="attendees-page-size"
+                    className="text-sm text-slate-400"
+                  >
+                    Rows per page:
+                  </label>
+
+                  <select
+                    id="attendees-page-size"
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                    className="min-h-11 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                  >
+                    {[10, 25, 50, 100].map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <nav
+                  aria-label="Attendee pagination"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(activePage - 1)}
+                    disabled={activePage === 1}
+                    className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+
+                  {visiblePages.map((page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      onClick={() => setCurrentPage(page)}
+                      aria-label={`Page ${page}`}
+                      aria-current={activePage === page ? "page" : undefined}
+                      className={`min-h-11 min-w-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                        activePage === page
+                          ? "border-blue-600 bg-blue-600 text-white"
+                          : "border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(activePage + 1)}
+                    disabled={activePage === totalPages}
+                    className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </nav>
+              </div>
+            )}
           </section>
         )}
 
