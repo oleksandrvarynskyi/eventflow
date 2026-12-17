@@ -8,7 +8,11 @@ Built around practical event management workflows, the platform supports adminis
 
 ## Live Demo
 
-Deployment in progress. A live demonstration will be available soon.
+**[Launch EventFlow](https://events.varynskyi.com)**
+
+EventFlow is deployed and accessible online through a custom domain with HTTPS.
+
+Demo account credentials are available upon request.
 
 ## Key Features
 
@@ -114,6 +118,8 @@ Deployment in progress. A live demonstration will be available soon.
 | Email Delivery     | Resend                           |
 | Testing            | Vitest, Supertest                |
 | Infrastructure     | Docker, Docker Compose           |
+| Cloud Hosting      | Railway                          |
+| DNS & HTTPS        | Cloudflare, Railway              |
 | Version Control    | Git, GitHub                      |
 
 ## Architecture
@@ -207,6 +213,25 @@ The application implements several security and data integrity measures:
 - Parameterized SQL queries.
 - CSV formula injection protection.
 - Environment-based secret management.
+
+## Production Deployment
+
+EventFlow is deployed on Railway using three separate services:
+
+- **Frontend:** Next.js application with server-side API proxy routes.
+- **Backend:** NestJS REST API accessible through Railway's private network.
+- **Database:** PostgreSQL with persistent storage.
+
+Production infrastructure includes:
+
+- Custom domain managed through Cloudflare.
+- HTTPS encryption.
+- Private service-to-service communication.
+- Verified sender domain for transactional email delivery through Resend.
+- Environment-based configuration and secret management.
+- Automated deployments from the GitHub repository.
+
+**Production URL:** [events.varynskyi.com](https://events.varynskyi.com)
 
 ## Getting Started
 
@@ -351,9 +376,13 @@ Run these commands from their respective service directories.
 
 ## Project Status
 
-EventFlow is a functional MVP developed as a full-stack portfolio project.
+EventFlow is a functional, publicly deployed MVP developed as a full-stack portfolio project.
 
-The current version focuses on core event management workflows within a single organization. Attendee pagination is handled client-side, and production deployment is in progress.
+The application supports end-to-end event management workflows, including public registration, automated QR-code ticket delivery, attendee management, and real-time check-in through desktop and mobile interfaces.
+
+The current version focuses on core event management workflows within a single organization. Attendee pagination is handled client-side.
+
+The live deployment is available for portfolio demonstrations and technical evaluation.
 
 ## Author
 
